@@ -1,0 +1,8 @@
+[
+ {"number":105,"keyword":"nonn,hard,nice,core","name":"Number of free polyominoes with n cells","data":"1,1,1,2,5,12,35,108,369,1285,4655,17073,63600,238591,901971,3426576"},
+ {"number":999901,"keyword":"nonn,more,easy","name":"Plausible slow-growing counting sequence","data":"1,2,5,13,34,89,233,610,1597,4181,10946,28657"},
+ {"number":999902,"keyword":"nonn,more","name":"Astronomical tail, next term out of reach","data":"1,9,98,1234567,98765432109,8765432109876543,765432109876543210987"},
+ {"number":999903,"keyword":"nonn,more,tabl","name":"A triangle read by rows","data":"1,1,1,1,2,1,1,3,3,1,1,4,6,4,1"},
+ {"number":999904,"keyword":"nonn,more,base","name":"Digits of something in base 10","data":"3,1,4,1,5,9,2,6,5,3,5,8,9,7,9"},
+ {"number":999905,"keyword":"nonn,more,nice","name":"Moderate growth, good headroom","data":"1,1,3,11,49,257,1539,10299,75905,609441,5284451"}
+]
