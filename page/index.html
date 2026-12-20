@@ -166,7 +166,8 @@ tr.new td.tag{font:500 11px Inter,sans-serif;letter-spacing:.08em;text-transform
     <ul class="checks">
       <li><b>All twelve published terms reproduce</b><span>Both implementations return 1, 2, 5, 12, 29, 72, 182, 464, 1190, 3070, 7958, 20706 &mdash; exactly Conway's values.</span></li>
       <li><b>Two structurally different algorithms agree</b><span>One grows animals level by level and deduplicates by storing every animal in a hash set. The other is a canonical depth-first search that stores nothing and cannot produce a duplicate by construction. They agree on a(13) and a(14).</span></li>
-      <li><b>Switching off the loop rule reproduces A005773 to twenty-four terms</b><span>That sequence is published much further than ours, so this validates the same traversal across exactly the range where our terms rest on a single implementation.</span></li>
+      <li><b>Switching off the loop rule reproduces A005773 to twenty-six terms</b><span>That sequence is published much further than ours, so this validates the same traversal across the full range of these results, including the last two terms.</span></li>
+      <li><b>A third implementation agrees</b><span>The JavaScript enumerator running on this page was written separately and reproduces the counts to sixteen cells. Three languages, two algorithm families, the same numbers.</span></li>
       <li><b>The loop criterion matches the literature</b><span>For directed animals the number of independent loops is L = P &minus; N + 1, with N cells and P adjacent pairs. Loopless means P = N &minus; 1, which is precisely the test both programs apply.</span></li>
     </ul>
   </div>
@@ -179,7 +180,7 @@ tr.new td.tag{font:500 11px Inter,sans-serif;letter-spacing:.08em;text-transform
     <p><b>These are candidate terms.</b> Nothing here has been through the OEIS editorial process yet, and editorial approval would not amount to independent verification anyway &mdash; editors check definitions, logic and formatting, not sixteen billion enumerated animals. Only reproduction does that, which is why the program is published alongside the numbers.</p>
     <p><b>One author is a single point of failure.</b> Two implementations, but one person read the definition and one person wrote both programs. The real standard in this field is reimplementation by someone who read the definition independently.</p>
     <p><b>Originality is a separate question from correctness.</b> Conway's 1995 letter is paywalled with no preprint, so its printed table has not been inspected. If it tabulated more than twelve terms and nobody transcribed them, these values would be correct but not new. Against that: Conway submitted the OEIS entry himself, it has carried twelve terms for twenty-two years, and the editors tagged it as needing more.</p>
-    <p><b>a(25) and a(26) sit on slightly thinner ice</b> than the rest, being beyond the range where the traversal has been cross-checked against published data.</p>
+    <p><b>What is no longer open:</b> a(25) and a(26) were initially weaker than the rest, sitting beyond the cross-checked range. The unrestricted cross-check has since been extended to twenty-six terms, so no result here now rests on an unvalidated traversal.</p>
   </div>
 </section>
 
