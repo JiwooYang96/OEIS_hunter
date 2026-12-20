@@ -47,9 +47,12 @@ Four independent checks, all passed.
    hash set. The C enumerator is a Redelmeier-style canonical DFS that stores
    nothing at all and makes duplicates impossible by construction. They agree
    on a(13) and a(14), where the Python version runs out of memory.
-3. **Dropping the loop constraint reproduces A005773 exactly to sixteen terms**
-   (…, 1201917, 3492117). That sequence is published far beyond A010374's
-   range, so this validates the generator well past the region we care about.
+3. **Dropping the loop constraint reproduces A005773 exactly to twenty-four
+   terms** (…, 6377181825, 18730782252), verified by `tests/crosscheck_a005773.sh`.
+   This matters specifically because it exercises the same DFS traversal at
+   n = 15..24 — exactly the range where our A010374 terms rest on the C
+   implementation alone. Agreement there is evidence the traversal is sound at
+   those sizes, independent of the loop constraint.
 4. **The loop criterion matches the literature.** Jensen & co. (cond-mat/0203367,
    Eq. 16) give L = P − N + 1 for independent loops, sites and adjacent pairs on
    directed animals. Loopless means P = N − 1, which is exactly the test both
@@ -72,6 +75,18 @@ Four independent checks, all passed.
 - The OEIS entry was submitted by Conway and Jensen themselves, and carries
   twelve terms with keyword `more`. The natural reading is that twelve is what
   the 1995 letter printed.
+
+## Confidence, by range
+
+| range | evidence | confidence |
+|---|---|---|
+| a(1)–a(12) | published; both implementations reproduce them | certain |
+| a(13)–a(14) | two structurally independent implementations agree | very high |
+| a(15)–a(24) | one implementation, but its traversal is validated against published A005773 across this exact range | high |
+| a(25)–a(26) | one implementation; traversal not cross-checked at this size | good, not yet confirmed |
+
+Closing the last row needs `./tests/crosscheck_a005773.sh 26`, which takes
+roughly 35 minutes single-threaded.
 
 ## The one open question
 
