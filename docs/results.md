@@ -47,16 +47,19 @@ Four independent checks, all passed.
    hash set. The C enumerator is a Redelmeier-style canonical DFS that stores
    nothing at all and makes duplicates impossible by construction. They agree
    on a(13) and a(14), where the Python version runs out of memory.
-3. **Dropping the loop constraint reproduces A005773 exactly to twenty-four
-   terms** (…, 6377181825, 18730782252), verified by `tests/crosscheck_a005773.sh`.
-   This matters specifically because it exercises the same DFS traversal at
-   n = 15..24 — exactly the range where our A010374 terms rest on the C
-   implementation alone. Agreement there is evidence the traversal is sound at
-   those sizes, independent of the loop constraint.
+3. **Dropping the loop constraint reproduces A005773 exactly to twenty-six
+   terms** (…, 55062586341, 161995031226), verified by
+   `tests/crosscheck_a005773.sh 26` in about 50 minutes. This matters because it
+   exercises the same DFS traversal across the **full range** of our results,
+   including n = 25 and 26, independent of the loop constraint.
 4. **The loop criterion matches the literature.** Jensen & co. (cond-mat/0203367,
    Eq. 16) give L = P − N + 1 for independent loops, sites and adjacent pairs on
-   directed animals. Loopless means P = N − 1, which is exactly the test both
-   implementations apply.
+   directed animals. Loopless means P = N − 1, which is exactly the test all
+   three implementations apply.
+
+5. **A third implementation, in JavaScript**, written for the public explainer
+   page, independently reproduces the tree counts to a(16) and the unrestricted
+   counts to a(14). Three languages, two algorithm families, same numbers.
 
 ## Literature position
 
@@ -82,11 +85,10 @@ Four independent checks, all passed.
 |---|---|---|
 | a(1)–a(12) | published; both implementations reproduce them | certain |
 | a(13)–a(14) | two structurally independent implementations agree | very high |
-| a(15)–a(24) | one implementation, but its traversal is validated against published A005773 across this exact range | high |
-| a(25)–a(26) | one implementation; traversal not cross-checked at this size | good, not yet confirmed |
+| a(13)–a(16) | also reproduced by a third implementation, in JavaScript, on the public page | very high |
+| a(15)–a(26) | one implementation of the tree count, but its traversal is validated against published A005773 across the full range | high |
 
-Closing the last row needs `./tests/crosscheck_a005773.sh 26`, which takes
-roughly 35 minutes single-threaded.
+No range now rests on an unvalidated traversal.
 
 ## The one open question
 
