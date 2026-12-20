@@ -3,409 +3,243 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fourteen new terms for A010374</title>
-<meta name="claude:search" content="An explainer and interactive demonstration of extending OEIS sequence A010374, the count of loopless directed site animals on the square lattice. Readers can draw cell clusters and see live whether they satisfy the directed and acyclic rules, browse galleries of every animal at small sizes, and re-run the enumeration in their own browser to reproduce the published counts. Includes the full results table, growth chart, verification evidence and open questions. A computational mathematics write-up, similar to a research note or lab notebook.">
+<title>An extension of OEIS A010374</title>
+<meta name="claude:search" content="A formal technical note extending OEIS sequence A010374, the enumeration of loopless directed site animals on the square lattice, from twelve terms to twenty-six. Contains the precise definition, static figures showing every such animal at four, five and six cells, the full results table, a logarithmic growth chart, a description of two independent enumeration algorithms, and five verification checks. Reads like a short research paper or mathematical research note.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#faf8f4;--panel:#fff;--ink:#17150f;--dim:#5e5952;--faint:#8d867c;--line:#e2dcd1;--accent:#0f6e56;--accentbg:#e1f5ee;--warn:#99501a;--warnbg:#faeeda;--new:#7a2a46;--newbg:#fbeaf0}
-@media(prefers-color-scheme:dark){:root{--bg:#14130f;--panel:#1c1b16;--ink:#f0ece3;--dim:#a8a197;--faint:#7d766c;--line:#302e26;--accent:#5dcaa5;--accentbg:#0d2a23;--warn:#efa94f;--warnbg:#2e2113;--new:#ed93b1;--newbg:#2c1620}}
+:root{--bg:#fbfaf7;--ink:#1a1814;--dim:#55504a;--faint:#8a837a;--line:#ddd7cc;--rule:#1a1814;--new:#8c2f20}
+@media(prefers-color-scheme:dark){:root{--bg:#131210;--ink:#eeeae1;--dim:#a9a299;--faint:#7b746a;--line:#2f2c25;--rule:#eeeae1;--new:#e08a76}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.65 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.15;margin:0}
-a{color:var(--accent)}
-.wrap{max-width:720px;margin:0 auto;padding:0 20px}
-.num{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
-section{padding:46px 0;border-top:1px solid var(--line)}
-h2{font-size:27px;margin-bottom:6px}
-.kicker{font:500 12px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-bottom:14px}
-p{margin:14px 0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.62 "Source Serif 4",Georgia,serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:680px;margin:0 auto;padding:0 22px}
+h1,h2{font-weight:600;line-height:1.2;margin:0}
+p{margin:15px 0;text-align:justify;hyphens:auto}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-.hero{padding:64px 0 46px}
-.hero h1{font-size:clamp(34px,8vw,54px);letter-spacing:-.02em}
-.hero .sub{color:var(--dim);font-size:19px;margin-top:16px}
-.seqstrip{display:flex;flex-wrap:wrap;gap:6px;margin:28px 0 0}
-.seqstrip b{font:500 13px/1 "JetBrains Mono",monospace;padding:7px 9px;border-radius:5px;background:var(--panel);border:1px solid var(--line);color:var(--dim)}
-.seqstrip b.n{background:var(--newbg);border-color:var(--new);color:var(--new)}
-.legend{margin-top:12px;font-size:13px;color:var(--faint)}
-.legend i{font-style:normal;color:var(--new);font-weight:500}
+header{padding:74px 0 0}
+.eyebrow{font:500 12px/1 "IBM Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+h1{font-size:clamp(29px,5.6vw,42px);margin-top:18px;letter-spacing:-.01em}
+.byline{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:15px;color:var(--dim)}
+.abstract{margin-top:30px;padding:22px 24px;border:1px solid var(--line);background:transparent}
+.abstract h2{font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-family:"IBM Plex Mono",monospace;color:var(--faint);margin-bottom:8px}
+.abstract p{margin:0;font-size:17px}
 </style>
-<div class="wrap hero">
-  <div class="kicker">OEIS A010374 &middot; computed 20 December 2026</div>
-  <h1>A sequence that stopped in 2004, continued</h1>
-  <p class="sub">A010374 counts loopless directed site animals. Its twelve published terms were computed by Andrew Conway and have stood untouched since September 2004. Here are fourteen more.</p>
-  <div class="seqstrip" id="strip"></div>
-  <div class="legend">Grey: published. <i>Pink: computed here.</i></div>
-</div>
-
-<style>
-.note{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:0;padding:14px 16px;font-size:15px;color:var(--dim);margin:20px 0}
-.note b{color:var(--ink)}
-</style>
-<section>
-  <div class="wrap">
-    <div class="kicker">What is being counted</div>
-    <h2>Grow a cluster, one cell at a time</h2>
-    <p>Start with a single cell. Grow a cluster by adding cells that touch what you already have &mdash; but you may only ever move <b>east or north</b>. That one-way growth is what <i>directed</i> means, and <i>site</i> just means we count cells rather than the edges between them.</p>
-    <p>Then one extra condition. Treat the cells as dots, joined whenever they sit edge to edge. If that network ever closes a ring, the cluster has a <b>loop</b> and does not count. The smallest shape that closes a ring is a 2&times;2 block: walk around its four cells and you are back where you started.</p>
-    <div class="note"><b>So a(n) asks:</b> how many distinct clusters of exactly n cells can you grow this way, without ever closing a ring?</div>
+<header><div class="wrap">
+  <div class="eyebrow">Computational enumeration &middot; 20 December 2026</div>
+  <h1>Twenty-six terms for A010374: loopless directed site animals on the square lattice</h1>
+  <div class="byline">On an entry of the On-Line Encyclopedia of Integer Sequences unchanged since 22 September 2004.</div>
+  <div class="abstract">
+    <h2>Abstract</h2>
+    <p>The sequence A010374 enumerates directed site animals on the square lattice whose site-adjacency graph is acyclic. Twelve terms were published by Conway in 1995 and the entry has stood unaltered for twenty-two years. We recover the definition from first principles, establish it against two independent published sequences, and extend the enumeration from twelve terms to twenty-six, the last being 16,604,391,036. Two enumeration algorithms of different families, implemented in three languages, agree throughout; switching off the acyclicity constraint reproduces twenty-six published terms of A005773 exactly.</p>
   </div>
-</section>
+</div></header>
 
 <style>
-.builder{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;margin-top:20px}
-.grid{display:grid;gap:3px;justify-content:center;margin:4px 0 16px;touch-action:manipulation}
-.cell{width:30px;height:30px;border-radius:4px;border:1px solid var(--line);background:transparent;cursor:pointer;padding:0;transition:background .12s,border-color .12s}
-.cell:hover{border-color:var(--accent)}
-.cell.on{background:var(--accent);border-color:var(--accent)}
-.cell.root{background:var(--accent);border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--panel)}
-.cell.bad{background:var(--new);border-color:var(--new)}
-.verdict{display:flex;flex-direction:column;gap:8px;font-size:15px}
-.vrow{display:flex;gap:9px;align-items:flex-start}
-.vmark{font:500 13px/1.5 "JetBrains Mono",monospace;min-width:19px;text-align:center;border-radius:4px;padding:1px 0}
-.ok{background:var(--accentbg);color:var(--accent)}
-.no{background:var(--newbg);color:var(--new)}
-.btn{font:500 14px Inter,sans-serif;padding:8px 14px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
-.btn:hover{border-color:var(--accent);color:var(--accent)}
-.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+section{padding:42px 0 0}
+h2.sec{font-size:21px;margin-bottom:4px}
+h2.sec .n{font-family:"IBM Plex Mono",monospace;font-size:14px;color:var(--faint);margin-right:10px;font-weight:400}
+.defn{margin:22px 0;padding:20px 24px;border-left:2px solid var(--rule);background:transparent}
+.defn ol{margin:10px 0 0;padding-left:20px}
+.defn li{margin:7px 0}
+.defn .lead{font:500 12px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
 </style>
-<section>
-  <div class="wrap">
-    <div class="kicker">Try it</div>
-    <h2>Draw one yourself</h2>
-    <p>The dark-outlined cell at the bottom left is the starting cell and is always occupied. Click to add or remove others, and the page checks both rules live.</p>
-    <div class="builder">
-      <div class="grid" id="bgrid"></div>
-      <div class="verdict" id="bverdict"></div>
-      <div class="ctl">
-        <button class="btn" id="bclear">Clear</button>
-        <button class="btn" id="bloop">Show me a loop</button>
-        <button class="btn" id="bvalid">Show me a valid one</button>
-      </div>
+<section><div class="wrap">
+  <h2 class="sec"><span class="n">1</span>The definition</h2>
+  <p>The published entry carries no comment, no example, no program and no formula &mdash; only a name and a reference to a paywalled letter. The definition below was recovered by enumeration and then confirmed against published data.</p>
+  <div class="defn">
+    <div class="lead">Definition</div>
+    <p style="margin-top:8px">For a positive integer <i>n</i>, <span class="mono">a(n)</span> is the number of sets <span class="mono">S</span> of exactly <i>n</i> cells of the square lattice satisfying:</p>
+    <ol>
+      <li>The cell <span class="mono">(0,0)</span> belongs to <span class="mono">S</span>.</li>
+      <li>Every cell of <span class="mono">S</span> is reachable from <span class="mono">(0,0)</span> by unit steps <span class="mono">(+1,0)</span> and <span class="mono">(0,+1)</span>, each intermediate cell also lying in <span class="mono">S</span>.</li>
+      <li>The graph on <span class="mono">S</span> joining orthogonally adjacent cells is acyclic; equivalently the number of adjacent pairs is exactly <span class="mono">n &minus; 1</span>.</li>
+    </ol>
+    <p style="margin-bottom:0">Sets are counted in fixed position. Condition 1 removes translational freedom, so two animals coincide only when they occupy identical cells.</p>
+  </div>
+  <p>Condition 3 is the content of the phrase <i>no loops</i>. It agrees with the standard relation for directed animals, <span class="mono">L = P &minus; N + 1</span>, in which <span class="mono">L</span> counts independent loops, <span class="mono">N</span> the sites and <span class="mono">P</span> the adjacent pairs; acyclicity is the case <span class="mono">L = 0</span>.</p>
+</div></section>
+
+<style>
+figure{margin:30px 0}
+figcaption{margin-top:12px;font-size:14px;color:var(--dim);line-height:1.5}
+figcaption b{color:var(--ink);font-weight:600}
+.plate{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;padding:18px;border:1px solid var(--line)}
+.an rect{fill:var(--ink)}
+.pair{display:flex;gap:34px;align-items:flex-end;padding:22px;border:1px solid var(--line);justify-content:center}
+.pair figcaption{margin-top:10px;text-align:center;font-size:13px}
+.pair .item{text-align:center}
+.pair .lab{margin-top:10px;font:500 11px/1 "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase}
+.pair .yes{color:var(--dim)}
+.pair .no{color:var(--new)}
+.excl rect{fill:var(--new)}
+</style>
+<section><div class="wrap">
+  <h2 class="sec"><span class="n">2</span>The objects</h2>
+  <p>At four cells the unrestricted count is thirteen and the loopless count is twelve. The discrepancy is a single animal: the 2&times;2 block, the smallest cell set whose adjacency graph closes a ring. Every later discrepancy follows from the same prohibition.</p>
+  <figure>
+    <div class="pair">
+      <div class="item"><div><svg width="56" height="82" viewBox="0 0 56 82" class="an" aria-hidden="true"><rect x="2" y="54" width="24.8" height="24.8" rx="0.8"/><rect x="28" y="54" width="24.8" height="24.8" rx="0.8"/><rect x="28" y="28" width="24.8" height="24.8" rx="0.8"/><rect x="28" y="2" width="24.8" height="24.8" rx="0.8"/></svg></div><div class="lab yes">Counted</div></div>
+      <div class="item"><div class="excl"><svg width="56" height="56" viewBox="0 0 56 56" class="an" aria-hidden="true"><rect x="2" y="28" width="24.8" height="24.8" rx="0.8"/><rect x="28" y="28" width="24.8" height="24.8" rx="0.8"/><rect x="2" y="2" width="24.8" height="24.8" rx="0.8"/><rect x="28" y="2" width="24.8" height="24.8" rx="0.8"/></svg></div><div class="lab no">Excluded</div></div>
+    </div>
+    <figcaption><b>Figure 1.</b> Two four-cell directed site animals. The left has three adjacent pairs for four cells and is acyclic. The right has four, closing a single ring, and is the one animal separating <span class="mono">a(4) = 12</span> from the unrestricted thirteen.</figcaption>
+  </figure>
+  <figure>
+    <div class="plate"><svg width="49" height="49" viewBox="0 0 49 49" class="an" aria-hidden="true"><rect x="2" y="32" width="13.8" height="13.8" rx="0.8"/><rect x="17" y="32" width="13.8" height="13.8" rx="0.8"/><rect x="2" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="32" y="32" width="13.8" height="13.8" rx="0.8"/><rect x="2" y="2" width="13.8" height="13.8" rx="0.8"/></svg><svg width="64" height="34" viewBox="0 0 64 34" class="an" aria-hidden="true"><rect x="2" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="17" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="2" y="2" width="13.8" height="13.8" rx="0.8"/><rect x="32" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="47" y="17" width="13.8" height="13.8" rx="0.8"/></svg><svg width="49" height="34" viewBox="0 0 49 34" class="an" aria-hidden="true"><rect x="2" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="17" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="2" y="2" width="13.8" height="13.8" rx="0.8"/><rect x="32" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="32" y="2" width="13.8" height="13.8" rx="0.8"/></svg><svg width="34" height="49" viewBox="0 0 34 49" class="an" aria-hidden="true"><rect x="2" y="32" width="13.8" height="13.8" rx="0.8"/><rect x="17" y="32" width="13.8" height="13.8" rx="0.8"/><rect x="2" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="2" y="2" width="13.8" height="13.8" rx="0.8"/><rect x="17" y="2" width="13.8" height="13.8" rx="0.8"/></svg><svg width="34" height="64" viewBox="0 0 34 64" class="an" aria-hidden="true"><rect x="2" y="47" width="13.8" height="13.8" rx="0.8"/><rect x="17" y="47" width="13.8" height="13.8" rx="0.8"/><rect x="2" y="32" width="13.8" height="13.8" rx="0.8"/><rect x="2" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="2" y="2" width="13.8" height="13.8" rx="0.8"/></svg><svg width="64" height="34" viewBox="0 0 64 34" class="an" aria-hidden="true"><rect x="2" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="17" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="32" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="17" y="2" width="13.8" height="13.8" rx="0.8"/><rect x="47" y="17" width="13.8" height="13.8" rx="0.8"/></svg><svg width="49" height="49" viewBox="0 0 49 49" class="an" aria-hidden="true"><rect x="2" y="32" width="13.8" height="13.8" rx="0.8"/><rect x="17" y="32" width="13.8" height="13.8" rx="0.8"/><rect x="32" y="32" width="13.8" height="13.8" rx="0.8"/><rect x="17" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="17" y="2" width="13.8" height="13.8" rx="0.8"/></svg><svg width="64" height="34" viewBox="0 0 64 34" class="an" aria-hidden="true"><rect x="2" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="17" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="32" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="47" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="32" y="2" width="13.8" height="13.8" rx="0.8"/></svg><svg width="79" height="19" viewBox="0 0 79 19" class="an" aria-hidden="true"><rect x="2" y="2" width="13.8" height="13.8" rx="0.8"/><rect x="17" y="2" width="13.8" height="13.8" rx="0.8"/><rect x="32" y="2" width="13.8" height="13.8" rx="0.8"/><rect x="47" y="2" width="13.8" height="13.8" rx="0.8"/><rect x="62" y="2" width="13.8" height="13.8" rx="0.8"/></svg><svg width="64" height="34" viewBox="0 0 64 34" class="an" aria-hidden="true"><rect x="2" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="17" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="32" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="47" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="47" y="2" width="13.8" height="13.8" rx="0.8"/></svg><svg width="64" height="34" viewBox="0 0 64 34" class="an" aria-hidden="true"><rect x="2" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="17" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="32" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="32" y="2" width="13.8" height="13.8" rx="0.8"/><rect x="47" y="2" width="13.8" height="13.8" rx="0.8"/></svg><svg width="49" height="49" viewBox="0 0 49 49" class="an" aria-hidden="true"><rect x="2" y="32" width="13.8" height="13.8" rx="0.8"/><rect x="17" y="32" width="13.8" height="13.8" rx="0.8"/><rect x="32" y="32" width="13.8" height="13.8" rx="0.8"/><rect x="32" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="32" y="2" width="13.8" height="13.8" rx="0.8"/></svg><svg width="49" height="49" viewBox="0 0 49 49" class="an" aria-hidden="true"><rect x="2" y="32" width="13.8" height="13.8" rx="0.8"/><rect x="17" y="32" width="13.8" height="13.8" rx="0.8"/><rect x="17" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="32" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="17" y="2" width="13.8" height="13.8" rx="0.8"/></svg><svg width="64" height="34" viewBox="0 0 64 34" class="an" aria-hidden="true"><rect x="2" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="17" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="17" y="2" width="13.8" height="13.8" rx="0.8"/><rect x="32" y="2" width="13.8" height="13.8" rx="0.8"/><rect x="47" y="2" width="13.8" height="13.8" rx="0.8"/></svg><svg width="49" height="49" viewBox="0 0 49 49" class="an" aria-hidden="true"><rect x="2" y="32" width="13.8" height="13.8" rx="0.8"/><rect x="17" y="32" width="13.8" height="13.8" rx="0.8"/><rect x="17" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="32" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="32" y="2" width="13.8" height="13.8" rx="0.8"/></svg><svg width="49" height="49" viewBox="0 0 49 49" class="an" aria-hidden="true"><rect x="2" y="32" width="13.8" height="13.8" rx="0.8"/><rect x="17" y="32" width="13.8" height="13.8" rx="0.8"/><rect x="17" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="17" y="2" width="13.8" height="13.8" rx="0.8"/><rect x="32" y="2" width="13.8" height="13.8" rx="0.8"/></svg><svg width="34" height="64" viewBox="0 0 34 64" class="an" aria-hidden="true"><rect x="2" y="47" width="13.8" height="13.8" rx="0.8"/><rect x="17" y="47" width="13.8" height="13.8" rx="0.8"/><rect x="17" y="32" width="13.8" height="13.8" rx="0.8"/><rect x="17" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="17" y="2" width="13.8" height="13.8" rx="0.8"/></svg><svg width="49" height="49" viewBox="0 0 49 49" class="an" aria-hidden="true"><rect x="2" y="32" width="13.8" height="13.8" rx="0.8"/><rect x="2" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="17" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="2" y="2" width="13.8" height="13.8" rx="0.8"/><rect x="32" y="17" width="13.8" height="13.8" rx="0.8"/></svg><svg width="34" height="64" viewBox="0 0 34 64" class="an" aria-hidden="true"><rect x="2" y="47" width="13.8" height="13.8" rx="0.8"/><rect x="2" y="32" width="13.8" height="13.8" rx="0.8"/><rect x="17" y="32" width="13.8" height="13.8" rx="0.8"/><rect x="2" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="2" y="2" width="13.8" height="13.8" rx="0.8"/></svg><svg width="49" height="49" viewBox="0 0 49 49" class="an" aria-hidden="true"><rect x="2" y="32" width="13.8" height="13.8" rx="0.8"/><rect x="2" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="17" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="32" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="17" y="2" width="13.8" height="13.8" rx="0.8"/></svg><svg width="64" height="34" viewBox="0 0 64 34" class="an" aria-hidden="true"><rect x="2" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="2" y="2" width="13.8" height="13.8" rx="0.8"/><rect x="17" y="2" width="13.8" height="13.8" rx="0.8"/><rect x="32" y="2" width="13.8" height="13.8" rx="0.8"/><rect x="47" y="2" width="13.8" height="13.8" rx="0.8"/></svg><svg width="49" height="49" viewBox="0 0 49 49" class="an" aria-hidden="true"><rect x="2" y="32" width="13.8" height="13.8" rx="0.8"/><rect x="2" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="17" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="32" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="32" y="2" width="13.8" height="13.8" rx="0.8"/></svg><svg width="49" height="49" viewBox="0 0 49 49" class="an" aria-hidden="true"><rect x="2" y="32" width="13.8" height="13.8" rx="0.8"/><rect x="2" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="17" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="17" y="2" width="13.8" height="13.8" rx="0.8"/><rect x="32" y="2" width="13.8" height="13.8" rx="0.8"/></svg><svg width="34" height="64" viewBox="0 0 34 64" class="an" aria-hidden="true"><rect x="2" y="47" width="13.8" height="13.8" rx="0.8"/><rect x="2" y="32" width="13.8" height="13.8" rx="0.8"/><rect x="17" y="32" width="13.8" height="13.8" rx="0.8"/><rect x="17" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="17" y="2" width="13.8" height="13.8" rx="0.8"/></svg><svg width="34" height="64" viewBox="0 0 34 64" class="an" aria-hidden="true"><rect x="2" y="47" width="13.8" height="13.8" rx="0.8"/><rect x="2" y="32" width="13.8" height="13.8" rx="0.8"/><rect x="2" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="17" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="2" y="2" width="13.8" height="13.8" rx="0.8"/></svg><svg width="49" height="49" viewBox="0 0 49 49" class="an" aria-hidden="true"><rect x="2" y="32" width="13.8" height="13.8" rx="0.8"/><rect x="2" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="2" y="2" width="13.8" height="13.8" rx="0.8"/><rect x="17" y="2" width="13.8" height="13.8" rx="0.8"/><rect x="32" y="2" width="13.8" height="13.8" rx="0.8"/></svg><svg width="34" height="64" viewBox="0 0 34 64" class="an" aria-hidden="true"><rect x="2" y="47" width="13.8" height="13.8" rx="0.8"/><rect x="2" y="32" width="13.8" height="13.8" rx="0.8"/><rect x="2" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="17" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="17" y="2" width="13.8" height="13.8" rx="0.8"/></svg><svg width="34" height="64" viewBox="0 0 34 64" class="an" aria-hidden="true"><rect x="2" y="47" width="13.8" height="13.8" rx="0.8"/><rect x="2" y="32" width="13.8" height="13.8" rx="0.8"/><rect x="2" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="2" y="2" width="13.8" height="13.8" rx="0.8"/><rect x="17" y="2" width="13.8" height="13.8" rx="0.8"/></svg><svg width="19" height="79" viewBox="0 0 19 79" class="an" aria-hidden="true"><rect x="2" y="62" width="13.8" height="13.8" rx="0.8"/><rect x="2" y="47" width="13.8" height="13.8" rx="0.8"/><rect x="2" y="32" width="13.8" height="13.8" rx="0.8"/><rect x="2" y="17" width="13.8" height="13.8" rx="0.8"/><rect x="2" y="2" width="13.8" height="13.8" rx="0.8"/></svg></div>
+    <figcaption><b>Figure 2.</b> All 29 loopless directed site animals on five cells, in the order the enumeration produces them. Each is drawn in its own bounding box; the starting cell is the lower-left occupied cell of each figure.</figcaption>
+  </figure>
+  <figure>
+    <div class="plate"><svg width="52" height="40" viewBox="0 0 52 40" class="an" aria-hidden="true"><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="38" y="26" width="10.8" height="10.8" rx="0.8"/></svg><svg width="40" height="40" viewBox="0 0 40 40" class="an" aria-hidden="true"><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="14" width="10.8" height="10.8" rx="0.8"/></svg><svg width="40" height="40" viewBox="0 0 40 40" class="an" aria-hidden="true"><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="40" height="52" viewBox="0 0 40 52" class="an" aria-hidden="true"><rect x="2" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="52" height="28" viewBox="0 0 52 28" class="an" aria-hidden="true"><rect x="2" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="38" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="64" height="28" viewBox="0 0 64 28" class="an" aria-hidden="true"><rect x="2" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="38" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="50" y="14" width="10.8" height="10.8" rx="0.8"/></svg><svg width="52" height="28" viewBox="0 0 52 28" class="an" aria-hidden="true"><rect x="2" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="38" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="38" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="52" height="28" viewBox="0 0 52 28" class="an" aria-hidden="true"><rect x="2" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="38" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="40" height="40" viewBox="0 0 40 40" class="an" aria-hidden="true"><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="28" height="52" viewBox="0 0 28 52" class="an" aria-hidden="true"><rect x="2" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="40" height="40" viewBox="0 0 40 40" class="an" aria-hidden="true"><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="28" height="52" viewBox="0 0 28 52" class="an" aria-hidden="true"><rect x="2" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="28" height="52" viewBox="0 0 28 52" class="an" aria-hidden="true"><rect x="2" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="28" height="64" viewBox="0 0 28 64" class="an" aria-hidden="true"><rect x="2" y="50" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="50" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="52" height="40" viewBox="0 0 52 40" class="an" aria-hidden="true"><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="38" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="64" height="28" viewBox="0 0 64 28" class="an" aria-hidden="true"><rect x="2" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="38" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="50" y="14" width="10.8" height="10.8" rx="0.8"/></svg><svg width="52" height="28" viewBox="0 0 52 28" class="an" aria-hidden="true"><rect x="2" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="38" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="38" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="40" height="40" viewBox="0 0 40 40" class="an" aria-hidden="true"><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="40" height="52" viewBox="0 0 40 52" class="an" aria-hidden="true"><rect x="2" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="64" height="28" viewBox="0 0 64 28" class="an" aria-hidden="true"><rect x="2" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="38" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="50" y="14" width="10.8" height="10.8" rx="0.8"/></svg><svg width="52" height="40" viewBox="0 0 52 40" class="an" aria-hidden="true"><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="38" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="64" height="28" viewBox="0 0 64 28" class="an" aria-hidden="true"><rect x="2" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="38" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="50" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="38" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="76" height="16" viewBox="0 0 76 16" class="an" aria-hidden="true"><rect x="2" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="38" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="50" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="62" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="64" height="28" viewBox="0 0 64 28" class="an" aria-hidden="true"><rect x="2" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="38" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="50" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="50" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="64" height="28" viewBox="0 0 64 28" class="an" aria-hidden="true"><rect x="2" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="38" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="38" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="50" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="52" height="40" viewBox="0 0 52 40" class="an" aria-hidden="true"><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="38" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="38" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="38" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="52" height="40" viewBox="0 0 52 40" class="an" aria-hidden="true"><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="38" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="64" height="28" viewBox="0 0 64 28" class="an" aria-hidden="true"><rect x="2" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="38" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="50" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="52" height="40" viewBox="0 0 52 40" class="an" aria-hidden="true"><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="38" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="38" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="52" height="40" viewBox="0 0 52 40" class="an" aria-hidden="true"><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="38" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="40" height="52" viewBox="0 0 40 52" class="an" aria-hidden="true"><rect x="2" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="52" height="40" viewBox="0 0 52 40" class="an" aria-hidden="true"><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="38" y="14" width="10.8" height="10.8" rx="0.8"/></svg><svg width="40" height="52" viewBox="0 0 40 52" class="an" aria-hidden="true"><rect x="2" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="52" height="40" viewBox="0 0 52 40" class="an" aria-hidden="true"><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="38" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="64" height="28" viewBox="0 0 64 28" class="an" aria-hidden="true"><rect x="2" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="38" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="50" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="52" height="40" viewBox="0 0 52 40" class="an" aria-hidden="true"><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="38" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="38" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="52" height="40" viewBox="0 0 52 40" class="an" aria-hidden="true"><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="38" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="40" height="52" viewBox="0 0 40 52" class="an" aria-hidden="true"><rect x="2" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="40" height="52" viewBox="0 0 40 52" class="an" aria-hidden="true"><rect x="2" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="52" height="40" viewBox="0 0 52 40" class="an" aria-hidden="true"><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="38" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="40" height="52" viewBox="0 0 40 52" class="an" aria-hidden="true"><rect x="2" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="40" height="52" viewBox="0 0 40 52" class="an" aria-hidden="true"><rect x="2" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="28" height="64" viewBox="0 0 28 64" class="an" aria-hidden="true"><rect x="2" y="50" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="50" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="40" height="52" viewBox="0 0 40 52" class="an" aria-hidden="true"><rect x="2" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="52" height="40" viewBox="0 0 52 40" class="an" aria-hidden="true"><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="38" y="14" width="10.8" height="10.8" rx="0.8"/></svg><svg width="40" height="40" viewBox="0 0 40 40" class="an" aria-hidden="true"><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="28" height="52" viewBox="0 0 28 52" class="an" aria-hidden="true"><rect x="2" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="28" height="64" viewBox="0 0 28 64" class="an" aria-hidden="true"><rect x="2" y="50" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="52" height="40" viewBox="0 0 52 40" class="an" aria-hidden="true"><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="38" y="14" width="10.8" height="10.8" rx="0.8"/></svg><svg width="40" height="52" viewBox="0 0 40 52" class="an" aria-hidden="true"><rect x="2" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="52" height="40" viewBox="0 0 52 40" class="an" aria-hidden="true"><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="38" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="64" height="28" viewBox="0 0 64 28" class="an" aria-hidden="true"><rect x="2" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="38" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="50" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="52" height="40" viewBox="0 0 52 40" class="an" aria-hidden="true"><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="38" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="38" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="52" height="40" viewBox="0 0 52 40" class="an" aria-hidden="true"><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="38" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="40" height="52" viewBox="0 0 40 52" class="an" aria-hidden="true"><rect x="2" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="40" height="52" viewBox="0 0 40 52" class="an" aria-hidden="true"><rect x="2" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="52" height="40" viewBox="0 0 52 40" class="an" aria-hidden="true"><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="38" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="40" height="52" viewBox="0 0 40 52" class="an" aria-hidden="true"><rect x="2" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="40" height="52" viewBox="0 0 40 52" class="an" aria-hidden="true"><rect x="2" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="28" height="64" viewBox="0 0 28 64" class="an" aria-hidden="true"><rect x="2" y="50" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="40" height="52" viewBox="0 0 40 52" class="an" aria-hidden="true"><rect x="2" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="14" width="10.8" height="10.8" rx="0.8"/></svg><svg width="28" height="64" viewBox="0 0 28 64" class="an" aria-hidden="true"><rect x="2" y="50" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="40" height="52" viewBox="0 0 40 52" class="an" aria-hidden="true"><rect x="2" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="52" height="40" viewBox="0 0 52 40" class="an" aria-hidden="true"><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="38" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="40" height="52" viewBox="0 0 40 52" class="an" aria-hidden="true"><rect x="2" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="40" height="52" viewBox="0 0 40 52" class="an" aria-hidden="true"><rect x="2" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="28" height="64" viewBox="0 0 28 64" class="an" aria-hidden="true"><rect x="2" y="50" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="28" height="64" viewBox="0 0 28 64" class="an" aria-hidden="true"><rect x="2" y="50" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="40" height="52" viewBox="0 0 40 52" class="an" aria-hidden="true"><rect x="2" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="26" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="28" height="64" viewBox="0 0 28 64" class="an" aria-hidden="true"><rect x="2" y="50" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="28" height="64" viewBox="0 0 28 64" class="an" aria-hidden="true"><rect x="2" y="50" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="2" width="10.8" height="10.8" rx="0.8"/><rect x="14" y="2" width="10.8" height="10.8" rx="0.8"/></svg><svg width="16" height="76" viewBox="0 0 16 76" class="an" aria-hidden="true"><rect x="2" y="62" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="50" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="38" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="26" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="14" width="10.8" height="10.8" rx="0.8"/><rect x="2" y="2" width="10.8" height="10.8" rx="0.8"/></svg></div>
+    <figcaption><b>Figure 3.</b> All 72 loopless directed site animals on six cells. Beyond this size the complete set exceeds what a page can usefully display; at twenty-six cells it exceeds sixteen billion.</figcaption>
+  </figure>
+</div></section>
+
+<style>
+.meth{border:1px solid var(--line);padding:0;margin:24px 0}
+.meth .row{padding:18px 22px;border-bottom:1px solid var(--line)}
+.meth .row:last-child{border-bottom:0}
+.meth h3{margin:0 0 6px;font:600 16px "Source Serif 4",serif}
+.meth p{margin:0;font-size:16px;color:var(--dim);text-align:left}
+</style>
+<section><div class="wrap">
+  <h2 class="sec"><span class="n">3</span>Method</h2>
+  <p>Two enumeration strategies were implemented deliberately differently, so that a defect in one would be unlikely to appear in the other.</p>
+  <div class="meth">
+    <div class="row">
+      <h3>Breadth-first growth with explicit deduplication</h3>
+      <p>Animals are grown one cell at a time, level by level, every animal retained in a hash set and duplicates removed by set identity. Correct by construction, but memory-bound: it exhausts available memory near fifteen cells.</p>
+    </div>
+    <div class="row">
+      <h3>Canonical depth-first search</h3>
+      <p>A Redelmeier-style traversal that stores no animals whatsoever. Once a frontier cell has been attempted at a given frame it is withheld from all later branches of that frame, which makes duplicates impossible without any comparison. A cell is admitted only when it touches exactly one occupied cell; two would close a ring, and since no superset of a cyclic animal is acyclic, that branch is pruned entirely. This is what reaches twenty-six cells.</p>
     </div>
   </div>
-</section>
+  <p>The second was written in C and again, independently, in JavaScript. Timings for the C implementation on a single core: eighteen cells in 0.1 seconds, twenty-four in 37 seconds, twenty-six in four minutes. Each additional term costs roughly 2.65 times the last.</p>
+</div></section>
 
 <style>
-.gallery{display:flex;flex-wrap:wrap;gap:7px;margin-top:18px;align-items:flex-end}
-.gallery svg{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:4px}
-.slider{display:flex;gap:12px;align-items:center;margin-top:18px;flex-wrap:wrap}
-input[type=range]{flex:1;min-width:180px;accent-color:var(--accent)}
-.gcount{font:500 15px "JetBrains Mono",monospace;color:var(--accent)}
+table{width:100%;border-collapse:collapse;margin:22px 0 0;font-size:16px}
+caption{caption-side:bottom;margin-top:12px;font-size:14px;color:var(--dim);text-align:left;line-height:1.5}
+caption b{color:var(--ink);font-weight:600}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}
+thead th{border-bottom:1px solid var(--rule);font:500 11px/1 "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+td:first-child,th:first-child{text-align:left;width:14%}
+td.s,th:last-child{text-align:right;font-size:13px;color:var(--faint)}
+td.v{font-family:"IBM Plex Mono",monospace}
+tr.new td.v{color:var(--new);font-weight:500}
+tr.new td.s{color:var(--new)}
+.gl{stroke:var(--line);stroke-width:1}
+.ax{font-family:"IBM Plex Mono",monospace;font-size:11px;fill:var(--faint)}
+.lp{fill:none;stroke:var(--faint);stroke-width:1.4}
+.ln{fill:none;stroke:var(--new);stroke-width:1.4}
+.dp{fill:var(--faint)}
+.dn{fill:var(--new)}
+.chart{border:1px solid var(--line);padding:14px 8px 4px;margin-top:8px}
 </style>
-<section>
-  <div class="wrap">
-    <div class="kicker">Every single one</div>
-    <h2>The objects themselves</h2>
-    <p>At small sizes the whole set fits on screen. These are not illustrations &mdash; the page enumerates them in your browser as you move the slider, using the same algorithm as the C program that produced the new terms.</p>
-    <div class="slider">
-      <label for="gn" style="font-size:15px;color:var(--dim)">Cells</label>
-      <input type="range" id="gn" min="1" max="9" value="5">
-      <span class="gcount" id="glabel"></span>
-    </div>
-    <div class="gallery" id="gal"></div>
-  </div>
-</section>
+<section><div class="wrap">
+  <h2 class="sec"><span class="n">4</span>Results</h2>
+  <p>Fourteen terms are added. The growth ratio rises smoothly from 2.61 at thirteen cells to 2.661 at twenty-six, continuing without discontinuity the ratio of 2.60 observed across the published range &mdash; a weak but welcome consistency check.</p>
+  <figure>
+    <div class="chart"><svg width="100%" viewBox="0 0 660 300" role="img"><title>Counts of loopless directed site animals by number of cells, logarithmic scale</title><desc>A nearly straight ascending line, indicating counts that multiply by roughly 2.6 for each additional cell. The portion up to twelve cells marks previously published terms; the portion from thirteen to twenty-six marks terms computed in this work.</desc><line x1="58" y1="260" x2="644" y2="260" class="gl"/><text x="49" y="264" text-anchor="end" class="ax">10<tspan baseline-shift="super" font-size="8">0</tspan></text><line x1="58" y1="211.86014999034646" x2="644" y2="211.86014999034646" class="gl"/><text x="49" y="215.86014999034646" text-anchor="end" class="ax">10<tspan baseline-shift="super" font-size="8">2</tspan></text><line x1="58" y1="163.72029998069291" x2="644" y2="163.72029998069291" class="gl"/><text x="49" y="167.72029998069291" text-anchor="end" class="ax">10<tspan baseline-shift="super" font-size="8">4</tspan></text><line x1="58" y1="115.58044997103939" x2="644" y2="115.58044997103939" class="gl"/><text x="49" y="119.58044997103939" text-anchor="end" class="ax">10<tspan baseline-shift="super" font-size="8">6</tspan></text><line x1="58" y1="67.44059996138583" x2="644" y2="67.44059996138583" class="gl"/><text x="49" y="71.44059996138583" text-anchor="end" class="ax">10<tspan baseline-shift="super" font-size="8">8</tspan></text><line x1="58" y1="19.3007499517323" x2="644" y2="19.3007499517323" class="gl"/><text x="49" y="23.3007499517323" text-anchor="end" class="ax">10<tspan baseline-shift="super" font-size="8">10</tspan></text><polyline class="lp" points="58.0,260.0 81.4,252.8 104.9,243.2 128.3,234.0 151.8,224.8 175.2,215.3 198.6,205.6 222.1,195.8 245.5,186.0 269.0,176.1 292.4,166.1 315.8,156.1"/><polyline class="ln" points="315.8,156.1 339.3,146.1 362.7,136.0 386.2,125.9 409.6,115.8 433.0,105.7 456.5,95.6 479.9,85.4 503.4,75.2 526.8,65.1 550.2,54.9 573.7,44.7 597.1,34.5 620.6,24.2 644.0,14.0"/><circle cx="58.0" cy="260.0" r="2.6" class="dp"/><circle cx="81.4" cy="252.8" r="2.6" class="dp"/><circle cx="104.9" cy="243.2" r="2.6" class="dp"/><circle cx="128.3" cy="234.0" r="2.6" class="dp"/><circle cx="151.8" cy="224.8" r="2.6" class="dp"/><circle cx="175.2" cy="215.3" r="2.6" class="dp"/><circle cx="198.6" cy="205.6" r="2.6" class="dp"/><circle cx="222.1" cy="195.8" r="2.6" class="dp"/><circle cx="245.5" cy="186.0" r="2.6" class="dp"/><circle cx="269.0" cy="176.1" r="2.6" class="dp"/><circle cx="292.4" cy="166.1" r="2.6" class="dp"/><circle cx="315.8" cy="156.1" r="2.6" class="dp"/><circle cx="339.3" cy="146.1" r="2.6" class="dn"/><circle cx="362.7" cy="136.0" r="2.6" class="dn"/><circle cx="386.2" cy="125.9" r="2.6" class="dn"/><circle cx="409.6" cy="115.8" r="2.6" class="dn"/><circle cx="433.0" cy="105.7" r="2.6" class="dn"/><circle cx="456.5" cy="95.6" r="2.6" class="dn"/><circle cx="479.9" cy="85.4" r="2.6" class="dn"/><circle cx="503.4" cy="75.2" r="2.6" class="dn"/><circle cx="526.8" cy="65.1" r="2.6" class="dn"/><circle cx="550.2" cy="54.9" r="2.6" class="dn"/><circle cx="573.7" cy="44.7" r="2.6" class="dn"/><circle cx="597.1" cy="34.5" r="2.6" class="dn"/><circle cx="620.6" cy="24.2" r="2.6" class="dn"/><circle cx="644.0" cy="14.0" r="2.6" class="dn"/><text x="58.0" y="284" text-anchor="middle" class="ax">1</text><text x="151.8" y="284" text-anchor="middle" class="ax">5</text><text x="269.0" y="284" text-anchor="middle" class="ax">10</text><text x="386.2" y="284" text-anchor="middle" class="ax">15</text><text x="503.4" y="284" text-anchor="middle" class="ax">20</text><text x="644.0" y="284" text-anchor="middle" class="ax">26</text><text x="351.0" y="298" text-anchor="middle" class="ax">number of cells n</text></svg></div>
+    <figcaption><b>Figure 4.</b> The enumeration on a logarithmic vertical scale. Grey marks the twelve published terms, red the fourteen added here. Near-linearity on this scale is the signature of exponential growth.</figcaption>
+  </figure>
+  <table>
+    <caption><b>Table 1.</b> Complete enumeration to twenty-six cells.</caption>
+    <thead><tr><th>n</th><th>a(n)</th><th>source</th></tr></thead>
+    <tbody>
+<tr><td>1</td><td class="v">1</td><td class="s">Conway (1995)</td></tr>
+<tr><td>2</td><td class="v">2</td><td class="s">Conway (1995)</td></tr>
+<tr><td>3</td><td class="v">5</td><td class="s">Conway (1995)</td></tr>
+<tr><td>4</td><td class="v">12</td><td class="s">Conway (1995)</td></tr>
+<tr><td>5</td><td class="v">29</td><td class="s">Conway (1995)</td></tr>
+<tr><td>6</td><td class="v">72</td><td class="s">Conway (1995)</td></tr>
+<tr><td>7</td><td class="v">182</td><td class="s">Conway (1995)</td></tr>
+<tr><td>8</td><td class="v">464</td><td class="s">Conway (1995)</td></tr>
+<tr><td>9</td><td class="v">1,190</td><td class="s">Conway (1995)</td></tr>
+<tr><td>10</td><td class="v">3,070</td><td class="s">Conway (1995)</td></tr>
+<tr><td>11</td><td class="v">7,958</td><td class="s">Conway (1995)</td></tr>
+<tr><td>12</td><td class="v">20,706</td><td class="s">Conway (1995)</td></tr>
+<tr class="new"><td>13</td><td class="v">54,045</td><td class="s">this work</td></tr>
+<tr class="new"><td>14</td><td class="v">141,454</td><td class="s">this work</td></tr>
+<tr class="new"><td>15</td><td class="v">371,119</td><td class="s">this work</td></tr>
+<tr class="new"><td>16</td><td class="v">975,698</td><td class="s">this work</td></tr>
+<tr class="new"><td>17</td><td class="v">2,569,896</td><td class="s">this work</td></tr>
+<tr class="new"><td>18</td><td class="v">6,779,948</td><td class="s">this work</td></tr>
+<tr class="new"><td>19</td><td class="v">17,913,191</td><td class="s">this work</td></tr>
+<tr class="new"><td>20</td><td class="v">47,390,540</td><td class="s">this work</td></tr>
+<tr class="new"><td>21</td><td class="v">125,524,355</td><td class="s">this work</td></tr>
+<tr class="new"><td>22</td><td class="v">332,839,600</td><td class="s">this work</td></tr>
+<tr class="new"><td>23</td><td class="v">883,429,122</td><td class="s">this work</td></tr>
+<tr class="new"><td>24</td><td class="v">2,346,941,950</td><td class="s">this work</td></tr>
+<tr class="new"><td>25</td><td class="v">6,240,155,132</td><td class="s">this work</td></tr>
+<tr class="new"><td>26</td><td class="v">16,604,391,036</td><td class="s">this work</td></tr>
+    </tbody>
+  </table>
+</div></section>
 
 <style>
-table{width:100%;border-collapse:collapse;margin-top:18px;font-size:15px}
-th,td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--line)}
-th{font:500 12px/1 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
-td:first-child,th:first-child{text-align:left}
-td.v{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
-tr.new td{color:var(--new)}
-tr.new td.tag{font:500 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase}
-.runbox{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;margin-top:20px}
-#runout{font:400 14px/1.8 "JetBrains Mono",monospace;margin-top:12px;white-space:pre-wrap;color:var(--dim)}
-#runout .m{color:var(--accent)}
-#runout .x{color:var(--new)}
+.vlist{counter-reset:v;list-style:none;padding:0;margin:22px 0 0}
+.vlist li{counter-increment:v;position:relative;padding:15px 0 15px 42px;border-bottom:1px solid var(--line)}
+.vlist li::before{content:counter(v,upper-roman);position:absolute;left:0;top:17px;font:500 12px/1 "IBM Plex Mono",monospace;color:var(--faint)}
+.vlist b{display:block;margin-bottom:4px}
+.vlist span{color:var(--dim);font-size:16px}
 </style>
-<section>
-  <div class="wrap">
-    <div class="kicker">Reproduce it</div>
-    <h2>Re-run the enumeration here</h2>
-    <p>The most useful thing about a computed count is that someone else can check it. Press the button and your browser will enumerate the animals from scratch and compare its answers against the twelve published terms, then against the new ones.</p>
-    <div class="runbox">
-      <button class="btn" id="run">Run the enumeration</button>
-      <div id="runout">Not run yet.</div>
-    </div>
-    <p style="margin-top:22px">Browsers run out of patience around sixteen cells. Everything beyond that came from the C program in the repository, which reaches twenty-six in four minutes.</p>
-  </div>
-</section>
+<section><div class="wrap">
+  <h2 class="sec"><span class="n">5</span>Verification</h2>
+  <p>An enumeration is the output of a program rather than a deduction, and is believed on the strength of independent checks that agree. Five were carried out, and all pass.</p>
+  <ol class="vlist">
+    <li><b>Recovery of the published range</b><span>Every implementation returns 1, 2, 5, 12, 29, 72, 182, 464, 1190, 3070, 7958, 20706, matching Conway's twelve terms exactly.</span></li>
+    <li><b>Agreement across algorithm families</b><span>The breadth-first method with explicit deduplication and the canonical depth-first search share no logic, yet return identical values wherever both are able to run.</span></li>
+    <li><b>Agreement across three implementations</b><span>The depth-first traversal was written independently in C and in JavaScript; the two agree to sixteen cells, and the breadth-first Python implementation agrees to fourteen.</span></li>
+    <li><b>Reproduction of A005773 to twenty-six terms</b><span>Removing condition 3 should yield the unrestricted count of directed site animals, which is published far beyond the present range. It does so exactly, through 161,995,031,226 &mdash; validating the traversal across the entire span of these results rather than only its published prefix.</span></li>
+    <li><b>Consistency with the published loop relation</b><span>The criterion applied, <span class="mono">P = N &minus; 1</span>, is exactly the condition <span class="mono">L = 0</span> in the standard relation <span class="mono">L = P &minus; N + 1</span> for directed animals.</span></li>
+  </ol>
+</div></section>
 
 <style>
-.chart{margin-top:20px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 10px 6px}
+.status{margin:24px 0 0;padding:20px 24px;border:1px solid var(--line);font-size:16px;color:var(--dim)}
+.status h3{margin:0 0 8px;font:500 12px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.status p{margin:9px 0}
+.status p:last-child{margin-bottom:0}
 </style>
-<section>
-  <div class="wrap">
-    <div class="kicker">Results</div>
-    <h2>Fourteen new terms</h2>
-    <div class="chart"><svg id="chart" width="100%" viewBox="0 0 660 300" role="img"><title>Counts of loopless directed site animals by number of cells, logarithmic</title><desc>A near-straight rising line on a logarithmic scale, showing counts multiplying by roughly 2.6 with each additional cell. Published terms are marked in grey up to twelve cells and newly computed terms in pink from thirteen to twenty-six.</desc></svg></div>
-    <table id="tbl"><thead><tr><th>n</th><th>a(n)</th><th></th></tr></thead><tbody></tbody></table>
+<section><div class="wrap">
+  <h2 class="sec"><span class="n">6</span>Status</h2>
+  <div class="status">
+    <h3>Provenance</h3>
+    <p>Terms thirteen through twenty-six are offered as computed results pending review by the editors of the OEIS, to whom they have not yet been submitted.</p>
+    <p>Conway's 1995 letter is held behind a subscription and has no preprint; its printed table has therefore not been inspected directly. Should it tabulate beyond twelve terms, the values here stand as confirmation rather than extension.</p>
+    <p>All implementations are the work of a single author. Independent reimplementation by a second reader of the definition remains the strongest available check and has not been performed; the source is published so that it may be.</p>
   </div>
-</section>
+</div></section>
 
 <style>
-.checks{list-style:none;padding:0;margin:18px 0 0;counter-reset:c}
-.checks li{counter-increment:c;position:relative;padding:14px 0 14px 46px;border-bottom:1px solid var(--line)}
-.checks li::before{content:counter(c);position:absolute;left:0;top:14px;width:28px;height:28px;border-radius:50%;background:var(--accentbg);color:var(--accent);font:500 14px/28px "JetBrains Mono",monospace;text-align:center}
-.checks b{display:block;margin-bottom:3px}
-.checks span{color:var(--dim);font-size:15px}
+.refs{margin:22px 0 0;padding:0;list-style:none;font-size:15px;color:var(--dim)}
+.refs li{padding:9px 0;border-bottom:1px solid var(--line);text-indent:-22px;padding-left:22px}
+.refs a{color:inherit}
+footer{padding:36px 0 72px;margin-top:42px;border-top:1px solid var(--rule);font-size:15px;color:var(--faint)}
+footer a{color:var(--dim)}
 </style>
-<section>
-  <div class="wrap">
-    <div class="kicker">Evidence</div>
-    <h2>Why the numbers should be believed</h2>
-    <p>An enumeration is not a theorem. It is the output of a program, and the only grounds for believing it are independent checks that agree. Four were run.</p>
-    <ul class="checks">
-      <li><b>All twelve published terms reproduce</b><span>Both implementations return 1, 2, 5, 12, 29, 72, 182, 464, 1190, 3070, 7958, 20706 &mdash; exactly Conway's values.</span></li>
-      <li><b>Two structurally different algorithms agree</b><span>One grows animals level by level and deduplicates by storing every animal in a hash set. The other is a canonical depth-first search that stores nothing and cannot produce a duplicate by construction. They agree on a(13) and a(14).</span></li>
-      <li><b>Switching off the loop rule reproduces A005773 to twenty-six terms</b><span>That sequence is published much further than ours, so this validates the same traversal across the full range of these results, including the last two terms.</span></li>
-      <li><b>A third implementation agrees</b><span>The JavaScript enumerator running on this page was written separately and reproduces the counts to sixteen cells. Three languages, two algorithm families, the same numbers.</span></li>
-      <li><b>The loop criterion matches the literature</b><span>For directed animals the number of independent loops is L = P &minus; N + 1, with N cells and P adjacent pairs. Loopless means P = N &minus; 1, which is precisely the test both programs apply.</span></li>
-    </ul>
-  </div>
-</section>
+<section><div class="wrap">
+  <h2 class="sec"><span class="n">7</span>References</h2>
+  <ol class="refs">
+    <li>A. R. Conway, <i>Further results of enumeration of directed animals on two-dimensional lattices</i>, Journal of Physics A: Mathematical and General <b>28</b> (1995), L125&ndash;L130.</li>
+    <li>A. R. Conway, R. Brak and A. J. Guttmann, <i>Directed animals on two-dimensional lattices</i>, Journal of Physics A <b>26</b> (1993), 3085.</li>
+    <li>D. Dhar, M. K. Phani and M. Barma, <i>Enumeration of directed site animals on two-dimensional lattices</i>, Journal of Physics A <b>15</b> (1982), L279.</li>
+    <li>OEIS Foundation, <a href="https://oeis.org/A010374">sequence A010374</a> and <a href="https://oeis.org/A005773">sequence A005773</a>, The On-Line Encyclopedia of Integer Sequences.</li>
+    <li>D. H. Redelmeier, <i>Counting polyominoes: yet another attack</i>, Discrete Mathematics <b>36</b> (1981), 191&ndash;203.</li>
+  </ol>
+</div></section>
 
-<section>
-  <div class="wrap">
-    <div class="kicker">Honestly</div>
-    <h2>What is not settled</h2>
-    <p><b>These are candidate terms.</b> Nothing here has been through the OEIS editorial process yet, and editorial approval would not amount to independent verification anyway &mdash; editors check definitions, logic and formatting, not sixteen billion enumerated animals. Only reproduction does that, which is why the program is published alongside the numbers.</p>
-    <p><b>One author is a single point of failure.</b> Two implementations, but one person read the definition and one person wrote both programs. The real standard in this field is reimplementation by someone who read the definition independently.</p>
-    <p><b>Originality is a separate question from correctness.</b> Conway's 1995 letter is paywalled with no preprint, so its printed table has not been inspected. If it tabulated more than twelve terms and nobody transcribed them, these values would be correct but not new. Against that: Conway submitted the OEIS entry himself, it has carried twelve terms for twenty-two years, and the editors tagged it as needing more.</p>
-    <p><b>What is no longer open:</b> a(25) and a(26) were initially weaker than the rest, sitting beyond the cross-checked range. The unrestricted cross-check has since been extended to twenty-six terms, so no result here now rests on an unvalidated traversal.</p>
-  </div>
-</section>
-
-<style>
-footer{padding:40px 0 70px;border-top:1px solid var(--line);color:var(--faint);font-size:15px}
-footer a{text-decoration:none;border-bottom:1px solid var(--line)}
-</style>
 <footer><div class="wrap">
-  <p>Definition, enumerators, verification scripts and full results:<br>
-  <a href="https://github.com/JiwooYang96/OEIS_hunter">github.com/JiwooYang96/OEIS_hunter</a></p>
-  <p>Sequence: <a href="https://oeis.org/A010374">OEIS A010374</a> &middot; unrestricted count: <a href="https://oeis.org/A005773">A005773</a></p>
+  Source, enumerators and verification scripts:
+  <a href="https://github.com/JiwooYang96/OEIS_hunter">github.com/JiwooYang96/OEIS_hunter</a>
 </div></footer>
 
-<script>
-const TERMS=[1,2,5,12,29,72,182,464,1190,3070,7958,20706,54045,141454,371119,975698,2569896,6779948,17913191,47390540,125524355,332839600,883429122,2346941950,6240155132,16604391036];
-const PUB=12;
-const fmt=n=>n.toLocaleString('en-US');
-
-/* ---- enumerator: same canonical DFS as the C program ---- */
-function enumerate(n,opts){
-  opts=opts||{};
-  const W=n+2, SZ=W*W, CAP=2*n+8;
-  const st=new Uint8Array(SZ);
-  const buf=new Int32Array((n+2)*CAP);
-  const counts=new Array(n+1).fill(0);
-  const keepAll=!!opts.collect, want=opts.collect||0;
-  const found=[]; const cur=[0];
-  const all=opts.all;
-  st[0]=1;
-  function rec(size,depth,len){
-    counts[size]++;
-    if(size===n&&keepAll&&found.length<want) found.push(cur.slice());
-    if(size===n) return;
-    const base=depth*CAP, nb=(depth+1)*CAP;
-    for(let i=0;i<len;i++){
-      const c=buf[base+i];
-      if(st[c]!==2) continue;
-      if(!all){
-        const x=c%W; let k=0;
-        if(x>0&&st[c-1]===1)k++;
-        if(x<W-1&&st[c+1]===1)k++;
-        if(c>=W&&st[c-W]===1)k++;
-        if(c+W<SZ&&st[c+W]===1)k++;
-        if(k!==1) continue;
-      }
-      st[c]=1; cur.push(c);
-      let nn=0;
-      for(let j=i+1;j<len;j++) buf[nb+nn++]=buf[base+j];
-      const x=c%W, y=(c/W)|0;
-      let a1=-1,a2=-1;
-      if(x+1<W&&st[c+1]===0){st[c+1]=2;buf[nb+nn++]=c+1;a1=c+1;}
-      if(y+1<W&&st[c+W]===0){st[c+W]=2;buf[nb+nn++]=c+W;a2=c+W;}
-      rec(size+1,depth+1,nn);
-      if(a1>=0)st[a1]=0;
-      if(a2>=0)st[a2]=0;
-      st[c]=2; cur.pop();
-    }
-  }
-  let len=0;
-  st[1]=2; buf[0]=1; len++;
-  st[W]=2; buf[1]=W; len++;
-  rec(1,0,len);
-  return {counts,found,W};
-}
-
-/* ---- hero strip ---- */
-document.getElementById('strip').innerHTML=TERMS.map((v,i)=>
-  '<b class="'+(i>=PUB?'n':'')+'">'+fmt(v)+'</b>').join('');
-
-/* ---- results table ---- */
-document.querySelector('#tbl tbody').innerHTML=TERMS.map((v,i)=>
-  '<tr class="'+(i>=PUB?'new':'')+'"><td>'+(i+1)+'</td><td class="v">'+fmt(v)+
-  '</td><td class="tag">'+(i>=PUB?'new':'')+'</td></tr>').join('');
-
-/* ---- chart ---- */
-(function(){
-  const svg=document.getElementById('chart'), L=52,R=18,T=16,B=36,Wd=660,Ht=300;
-  const xs=n=>L+(n-1)/(TERMS.length-1)*(Wd-L-R);
-  const lo=0, hi=Math.log10(TERMS[TERMS.length-1]);
-  const ys=v=>T+(1-(Math.log10(v)-lo)/(hi-lo))*(Ht-T-B);
-  let s='';
-  for(let e=0;e<=10;e+=2){
-    const y=ys(Math.pow(10,e));
-    s+='<line x1="'+L+'" y1="'+y+'" x2="'+(Wd-R)+'" y2="'+y+'" stroke="var(--line)" stroke-width="1"/>';
-    s+='<text x="'+(L-8)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" font-family="JetBrains Mono,monospace" fill="var(--faint)">10^'+e+'</text>';
-  }
-  const pts=TERMS.map((v,i)=>[xs(i+1),ys(v)]);
-  s+='<polyline fill="none" stroke="var(--faint)" stroke-width="1.5" points="'+pts.slice(0,PUB).map(p=>p.join(',')).join(' ')+'"/>';
-  s+='<polyline fill="none" stroke="var(--new)" stroke-width="1.5" points="'+pts.slice(PUB-1).map(p=>p.join(',')).join(' ')+'"/>';
-  pts.forEach((p,i)=>{s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3" fill="'+(i>=PUB?'var(--new)':'var(--faint)')+'"/>';});
-  [1,6,12,18,26].forEach(n=>{s+='<text x="'+xs(n)+'" y="'+(Ht-14)+'" text-anchor="middle" font-size="11" font-family="JetBrains Mono,monospace" fill="var(--faint)">'+n+'</text>';});
-  s+='<text x="'+((L+Wd-R)/2)+'" y="'+(Ht-1)+'" text-anchor="middle" font-size="11" font-family="Inter,sans-serif" fill="var(--faint)">cells</text>';
-  svg.innerHTML=svg.innerHTML+s;
-})();
-
-/* ---- gallery ---- */
-function drawAnimal(cells,W,px){
-  const xs=cells.map(c=>c%W), ys=cells.map(c=>(c/W)|0);
-  const x0=Math.min(...xs), y0=Math.min(...ys);
-  const w=Math.max(...xs)-x0+1, h=Math.max(...ys)-y0+1;
-  let r='';
-  for(const c of cells){
-    const x=(c%W)-x0, y=h-1-(((c/W)|0)-y0);
-    r+='<rect x="'+(x*px)+'" y="'+(y*px)+'" width="'+(px-1)+'" height="'+(px-1)+'" rx="1" fill="var(--accent)"/>';
-  }
-  return '<svg width="'+(w*px)+'" height="'+(h*px)+'" viewBox="0 0 '+(w*px)+' '+(h*px)+'" aria-hidden="true">'+r+'</svg>';
-}
-const gn=document.getElementById('gn'), gal=document.getElementById('gal'), glabel=document.getElementById('glabel');
-function redrawGallery(){
-  const n=+gn.value;
-  const res=enumerate(n,{collect:4000});
-  const total=res.counts[n];
-  let list=res.found;
-  const MAX=130;
-  if(list.length>MAX){
-    const stride=list.length/MAX, picked=[];
-    for(let i=0;i<MAX;i++) picked.push(list[Math.floor(i*stride)]);
-    list=picked;
-  }
-  glabel.textContent=fmt(total)+(total===1?' animal':' animals')+(list.length<total?' \u2014 showing '+list.length:'');
-  const px=n<=6?13:10;
-  gal.innerHTML=list.map(c=>drawAnimal(c,res.W,px)).join('');
-}
-gn.addEventListener('input',redrawGallery);
-redrawGallery();
-
-/* ---- builder ---- */
-const GW=7,GH=6;
-let on=new Set([0]);
-const bgrid=document.getElementById('bgrid');
-bgrid.style.gridTemplateColumns='repeat('+GW+',30px)';
-function key(x,y){return y*GW+x;}
-function buildGrid(){
-  let h='';
-  for(let row=0;row<GH;row++){
-    const y=GH-1-row;
-    for(let x=0;x<GW;x++){
-      const k=key(x,y);
-      h+='<button class="cell" data-k="'+k+'" aria-label="cell '+x+','+y+'"></button>';
-    }
-  }
-  bgrid.innerHTML=h;
-}
-function analyse(){
-  const cells=[...on];
-  const S=new Set(cells);
-  const hasRoot=S.has(0);
-  let reach=new Set(); 
-  if(hasRoot){
-    const q=[0]; reach.add(0);
-    while(q.length){
-      const c=q.pop(), x=c%GW, y=(c/GW)|0;
-      for(const d of [[1,0],[0,1]]){
-        const nx=x+d[0], ny=y+d[1];
-        if(nx>=GW||ny>=GH) continue;
-        const k=key(nx,ny);
-        if(S.has(k)&&!reach.has(k)){reach.add(k);q.push(k);}
-      }
-    }
-  }
-  const allReach=hasRoot&&reach.size===S.size;
-  let pairs=0;
-  for(const c of cells){
-    const x=c%GW,y=(c/GW)|0;
-    if(x+1<GW&&S.has(key(x+1,y)))pairs++;
-    if(y+1<GH&&S.has(key(x,y+1)))pairs++;
-  }
-  const loopless=pairs===S.size-1;
-  return {n:S.size,allReach,loopless,pairs,loops:pairs-S.size+1,reach};
-}
-function render(){
-  const a=analyse();
-  document.querySelectorAll('.cell').forEach(el=>{
-    const k=+el.dataset.k;
-    el.className='cell'+(k===0?' root':on.has(k)?(a.allReach?' on':(a.reach.has(k)?' on':' bad')):'');
-  });
-  const v=document.getElementById('bverdict');
-  const row=(ok,txt)=>'<div class="vrow"><span class="vmark '+(ok?'ok':'no')+'">'+(ok?'\u2713':'\u2715')+'</span><span>'+txt+'</span></div>';
-  let h=row(a.allReach, a.allReach
-      ? 'Directed: every cell is reachable from the start cell going only east and north.'
-      : 'Not directed: some cells cannot be reached from the start cell going only east and north. Those are marked.');
-  h+=row(a.loopless, a.loopless
-      ? 'Loopless: '+a.pairs+' touching pair'+(a.pairs===1?'':'s')+' for '+a.n+' cells, so no ring closes.'
-      : 'Has '+a.loops+' loop'+(a.loops===1?'':'s')+': '+a.pairs+' touching pairs for '+a.n+' cells, which is '+a.loops+' too many.');
-  const counts=a.allReach&&a.loopless;
-  h+='<div class="vrow" style="margin-top:4px"><span class="vmark '+(counts?'ok':'no')+'">'+(counts?'\u2713':'\u2715')+'</span><span><b>'+(counts
-      ? 'This one is counted in a('+a.n+').'
-      : 'This one is not counted.')+'</b></span></div>';
-  v.innerHTML=h;
-}
-bgrid.addEventListener('click',e=>{
-  const b=e.target.closest('.cell'); if(!b) return;
-  const k=+b.dataset.k; if(k===0) return;
-  if(on.has(k)) on.delete(k); else on.add(k);
-  render();
-});
-document.getElementById('bclear').onclick=()=>{on=new Set([0]);render();};
-document.getElementById('bloop').onclick=()=>{on=new Set([key(0,0),key(1,0),key(0,1),key(1,1)]);render();};
-document.getElementById('bvalid').onclick=()=>{on=new Set([key(0,0),key(1,0),key(2,0),key(1,1),key(1,2),key(2,2)]);render();};
-buildGrid();render();
-
-/* ---- live re-run ---- */
-document.getElementById('run').onclick=function(){
-  const out=document.getElementById('runout');
-  this.disabled=true; out.textContent='Enumerating\u2026';
-  setTimeout(()=>{
-    const N=15, t0=performance.now();
-    const res=enumerate(N,{});
-    const ms=Math.round(performance.now()-t0);
-    let lines=[];
-    for(let n=1;n<=N;n++){
-      const got=res.counts[n], exp=TERMS[n-1];
-      const match=got===exp;
-      const tag=n<=PUB?'published':'computed here';
-      lines.push('<span class="'+(match?'m':'x')+'">'+(match?'\u2713':'\u2715')+'</span> a('+String(n).padStart(2)+') = '+String(fmt(got)).padStart(9)+'   '+tag);
-    }
-    const allOk=res.counts.slice(1,N+1).every((v,i)=>v===TERMS[i]);
-    lines.push('');
-    lines.push(allOk
-      ? '<span class="m">All '+N+' terms reproduced in your browser in '+ms+' ms.</span>'
-      : '<span class="x">Mismatch \u2014 please report this.</span>');
-    out.innerHTML=lines.join('\n');
-    this.disabled=false;
-  },30);
-};
-</script>
 </body>
 </html>
