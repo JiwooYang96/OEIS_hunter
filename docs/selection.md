@@ -30,16 +30,17 @@ The name is terse and "no loops" is not standard terminology. Checking against
 plain directed animals (A005773 = 1, 1, 2, 5, 13, 35, 96, 267, 750, ...)
 resolves it:
 
-| size | plain (A005773) | ours (A010374) | difference |
+| sites | plain (A005773) | ours (A010374) | difference |
 |---|---|---|---|
-| 3 | 2 | 2 | 0 |
-| 4 | 5 | 5 | 0 |
-| 5 | 13 | 12 | **1** |
-| 6 | 35 | 29 | 6 |
+| 2 | 2 | 2 | 0 |
+| 3 | 5 | 5 | 0 |
+| 4 | 13 | 12 | **1** |
+| 5 | 35 | 29 | 6 |
+| 6 | 96 | 72 | 24 |
 
-The sequences agree until the first size at which a directed animal can contain
-a **2x2 block** — the smallest configuration whose site-adjacency graph has a
-cycle. Exactly one animal is excluded at that point. So:
+The sequences agree exactly until **4 sites** - which is precisely the size of a
+2x2 block, the smallest configuration whose site-adjacency graph contains a
+cycle. Exactly one animal is excluded there, and it is that block. So:
 
 > "no loops" = the animal's site-adjacency graph is **acyclic** (a tree).
 
